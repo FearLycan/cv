@@ -59,10 +59,13 @@ section{margin-top:44px}
 .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .project{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:var(--ink);transition:border-color .2s,transform .2s}
 .project:hover{text-decoration:none;border-color:var(--blue);transform:translateY(-3px)}
-.project svg{display:block;width:100%;background:var(--pale);color:var(--blue)}
+.logo{display:grid;place-items:center;height:160px;padding:10px;background:var(--pale)}
+.logo img{display:block;max-width:100%;height:140px;width:auto;object-fit:contain}
+.logo.brickatlas{background:#212429}
+.logo.snagloft{background:#1f1e1c}
 .project div{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
 .project p{margin:4px 0 10px}
-.project span{margin-top:auto;color:var(--blue)}
+.project div span{margin-top:auto;color:var(--blue)}
 .edu p+p{margin-top:10px}
 aside{text-align:center}
 aside h2{font-size:26px}
@@ -88,7 +91,8 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit
 @media(max-width:860px){
   .projects{grid-template-columns:1fr}
   .project{flex-direction:row}
-  .project svg{width:132px;flex:none;height:auto}
+  .logo{width:132px;flex:none;height:auto}
+  .logo img{height:112px}
 }
 @media(max-width:760px){
   .bar,.bar .wrap{display:contents}
@@ -106,7 +110,7 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media print{
-  .nav,.soc,.btn,.up,.contact,footer,.project svg{display:none}
+  .nav,.soc,.btn,.up,.contact,footer,.logo{display:none}
   .projects{display:block}
   .project{border:0}
   .job,.project{break-inside:avoid}
