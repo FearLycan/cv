@@ -10,7 +10,6 @@ Options -Indexes
 
     # files that visitors don't need
     RewriteRule (^|/)\.git - [F,L]
-    RewriteRule ^config\. - [F,L]
 </IfModule>
 
 # always check for a newer version of the page

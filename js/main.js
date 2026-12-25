@@ -1,30 +1,5 @@
-const byId = id => document.getElementById(id);
-
-// phone number and message form
-byId('phone').addEventListener('click', e => e.currentTarget.replaceWith('89 093 50'));
-document.querySelectorAll('[data-contact]').forEach(b => b.addEventListener('click', () => {
-  byId('status').textContent = '';
-  byId('message').showModal();
-}));
-byId('close').addEventListener('click', () => byId('message').close());
-
-byId('form').addEventListener('input', () => { byId('status').textContent = ''; });
-byId('form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const form = e.target, status = byId('status');
-  byId('send').disabled = true;
-  status.textContent = 'Sending...';
-  try {
-    const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-    const data = await res.json();
-    if (!res.ok || data.status !== 'success') throw new Error();
-    form.reset();
-    status.textContent = 'Thank you, your message has been sent.';
-  } catch {
-    status.textContent = "The message wasn't sent. Please use the e-mail address on the page.";
-  }
-  byId('send').disabled = false;
-});
+// phone number
+document.getElementById('phone').addEventListener('click', e => e.currentTarget.replaceWith('89 093 50'));
 
 // highlight the current section, show "back to top"
 const links = [...document.querySelectorAll('.nav a')];

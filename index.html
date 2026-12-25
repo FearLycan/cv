@@ -39,7 +39,7 @@
       <p><a href="mailto:hire@dbronczyk.pl">hire@dbronczyk.pl</a></p>
       <p>+48 8<button class="show" id="phone" type="button" title="Show phone number">show</button>2</p>
       <p>Kraków, Poland</p>
-      <button class="btn" type="button" data-contact>Contact</button>
+      <a class="btn" href="mailto:hire@dbronczyk.pl">Contact</a>
     </div>
     <div class="about">
       <p>I've been building web applications since 2015, mostly in PHP. At SalesTracker24 I work on a CRM for the insurance industry, and I usually take a change from the first analysis through to release.</p>
@@ -136,25 +136,14 @@
   </section>
 
   <section id="contact" class="contact">
-    <div><h2>Contact</h2><p>Write to <a href="mailto:hire@dbronczyk.pl">hire@dbronczyk.pl</a> or use the form.</p></div>
-    <button class="btn" type="button" data-contact>Send a message</button>
+    <div><h2>Contact</h2><p>Write to <a href="mailto:hire@dbronczyk.pl">hire@dbronczyk.pl</a></p></div>
+    <a class="btn" href="mailto:hire@dbronczyk.pl">Send an e-mail</a>
   </section>
 </div>
 
 <footer>&copy; 2017–2026 Damian Brończyk</footer>
 <a class="up" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 12l7-7 7 7"/></svg></a>
 
-<dialog id="message" aria-labelledby="message-title">
-  <h2 id="message-title">Send me a message</h2>
-  <form id="form" action="send-message.php" method="post">
-    <label>Name<input id="name" name="name" required minlength="2" maxlength="100" autocomplete="name"></label>
-    <label>Email address<input id="email" name="email" type="email" required maxlength="200" autocomplete="email"></label>
-    <label>Message<textarea id="content" name="content" rows="4" required minlength="10" maxlength="5000"></textarea></label>
-    <label class="trap" aria-hidden="true">Leave empty<input name="url" tabindex="-1" autocomplete="off"></label>
-    <p id="status" role="status"></p>
-    <div class="actions"><button class="btn plain" id="close" type="button">Close</button><button class="btn" id="send">Send</button></div>
-  </form>
-</dialog>
 <script src="js/main.js" defer></script>
 </body>
 </html>
