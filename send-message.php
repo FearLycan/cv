@@ -34,17 +34,66 @@ if (strlen($name) < 2 || strlen($name) > 400 || !$email || strlen($content) < 10
 // config.local.php is not in the repository, see config.example.php
 $configFile = __DIR__ . '/config.local.php';
 $config = is_file($configFile) ? require $configFile : [];
-if (empty($config['to']) || empty($config['from'])) {
-    respond(500, 'error');
+foreach (['to', 'from', 'host', 'password'] as $key) {
+    if (!is_array($config) || empty($config[$key])) {
+        error_log("Contact form: \"$key\" is not set in config.local.php");
+        respond(500, 'not_configured');
+    }
 }
 
-$headers = implode("\r\n", [
-    'From: ' . $config['from'],
-    'Reply-To: ' . $email,
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=utf-8',
-]);
-$subject = '=?UTF-8?B?' . base64_encode('Nowa wiadomość ze strony') . '?=';
-$sent = mail($config['to'], $subject, "Name: $name\nEmail: $email\n\n$content\n", $headers);
+try {
+    send_smtp($config, $email, 'Nowa wiadomość ze strony', "Name: $name\nEmail: $email\n\n$content\n");
+} catch (RuntimeException $e) {
+    error_log('Contact form: ' . $e->getMessage());
+    respond(500, 'mail_failed');
+}
 
-respond($sent ? 200 : 500, $sent ? 'success' : 'error');
+respond(200, 'success');
+
+// Sends one plain-text message through an authenticated mailbox (SMTP over TLS).
+function send_smtp(array $config, $replyTo, $subject, $text)
+{
+    $port = isset($config['port']) ? (int) $config['port'] : 465;
+    $socket = @stream_socket_client("ssl://{$config['host']}:$port", $errno, $error, 15);
+    if (!$socket) {
+        throw new RuntimeException("cannot connect to the mail server: $error");
+    }
+    stream_set_timeout($socket, 15);
+
+    $command = function ($line, $expected, $label) use ($socket) {
+        if ($line !== null) {
+            fwrite($socket, $line . "\r\n");
+        }
+        do {
+            $reply = fgets($socket, 1024);
+        } while ($reply !== false && isset($reply[3]) && $reply[3] === '-');
+        if ($reply === false || (int) $reply !== $expected) {
+            throw new RuntimeException("$label refused: " . trim((string) $reply));
+        }
+    };
+
+    $headers = [
+        'Date: ' . date('r'),
+        'From: <' . $config['from'] . '>',
+        'To: <' . $config['to'] . '>',
+        'Reply-To: <' . $replyTo . '>',
+        'Message-ID: <' . bin2hex(random_bytes(16)) . '@' . substr(strrchr($config['from'], '@'), 1) . '>',
+        'Subject: =?UTF-8?B?' . base64_encode($subject) . '?=',
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=utf-8',
+        'Content-Transfer-Encoding: base64',
+    ];
+    $body = implode("\r\n", $headers) . "\r\n\r\n" . rtrim(chunk_split(base64_encode($text)));
+
+    $command(null, 220, 'connection');
+    $command('EHLO bronczyk.pl', 250, 'EHLO');
+    $command('AUTH LOGIN', 334, 'login');
+    $command(base64_encode($config['from']), 334, 'login');
+    $command(base64_encode($config['password']), 235, 'login');
+    $command("MAIL FROM:<{$config['from']}>", 250, 'sender');
+    $command("RCPT TO:<{$config['to']}>", 250, 'recipient');
+    $command('DATA', 354, 'message');
+    $command($body . "\r\n.", 250, 'message');
+    fwrite($socket, "QUIT\r\n");
+    fclose($socket);
+}

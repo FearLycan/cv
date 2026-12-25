@@ -2,9 +2,13 @@ const byId = id => document.getElementById(id);
 
 // phone number and message form
 byId('phone').addEventListener('click', e => e.currentTarget.replaceWith('89 093 50'));
-document.querySelectorAll('[data-contact]').forEach(b => b.addEventListener('click', () => byId('message').showModal()));
+document.querySelectorAll('[data-contact]').forEach(b => b.addEventListener('click', () => {
+  byId('status').textContent = '';
+  byId('message').showModal();
+}));
 byId('close').addEventListener('click', () => byId('message').close());
 
+byId('form').addEventListener('input', () => { byId('status').textContent = ''; });
 byId('form').addEventListener('submit', async e => {
   e.preventDefault();
   const form = e.target, status = byId('status');

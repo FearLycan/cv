@@ -1,0 +1,21 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # one main address: dbronczyk.pl and www go to bronczyk.pl
+    RewriteCond %{HTTP_HOST} ^(www\.)?dbronczyk\.pl$ [NC,OR]
+    RewriteCond %{HTTP_HOST} ^www\.bronczyk\.pl$ [NC]
+    RewriteRule ^(.*)$ https://bronczyk.pl/$1 [R=301,L]
+
+    # files that visitors don't need
+    RewriteRule (^|/)\.git - [F,L]
+    RewriteRule ^config\. - [F,L]
+</IfModule>
+
+# always check for a newer version of the page
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|css|js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
